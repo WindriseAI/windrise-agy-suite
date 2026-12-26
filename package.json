@@ -1,0 +1,34 @@
+{
+  "name": "windrise-agy-suite",
+  "version": "1.0.0",
+  "description": "Windrise AGY Suite — Zero-dependency cross-platform CLI and local Web Console for managing the 17-component Google Antigravity productivity suite.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/WindriseAI/windrise-agy-suite.git"
+  },
+  "homepage": "https://github.com/WindriseAI/windrise-agy-suite",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "bin": {
+    "windrise-agy": "./bin/windrise-agy.mjs",
+    "agy-boost": "./bin/windrise-agy.mjs"
+  },
+  "scripts": {
+    "test": "node --test",
+    "ui": "node ./bin/windrise-agy.mjs ui",
+    "doctor": "node ./bin/windrise-agy.mjs doctor"
+  },
+  "keywords": [
+    "windrise",
+    "antigravity",
+    "gemini",
+    "mcp",
+    "plugins",
+    "sidecar",
+    "doc-lens",
+    "cli"
+  ]
+}

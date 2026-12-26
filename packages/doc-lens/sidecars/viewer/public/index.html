@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Windrise Doc Lens — Offline Word &amp; PDF Workbench</title>
+  <link rel="stylesheet" href="/vendor/pdf_viewer.css" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <header class="toolbar">
+      <div class="toolbar-row">
+        <div class="brand">
+          <svg class="brand-logo" viewBox="0 0 64 64" width="22" height="22" fill="none" aria-hidden="true">
+            <rect x="4" y="4" width="56" height="56" rx="14" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="2.5"/>
+            <path d="M18 15C18 13.3431 19.3431 12 21 12H35.5L45 21.5V47C45 48.6569 43.6569 50 42 50H21C19.3431 50 18 48.6569 18 47V15Z" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.5" stroke-linejoin="round"/>
+            <line x1="23.5" y1="27.5" x2="34.5" y2="27.5" stroke="#1D4ED8" stroke-width="2.8" stroke-linecap="round"/>
+            <line x1="23.5" y1="34" x2="31.5" y2="34" stroke="#64748B" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="38.5" cy="38.5" r="7.5" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2.8"/>
+            <line x1="44.2" y1="44.2" x2="49.5" y2="49.5" stroke="#1D4ED8" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+          <strong id="brand-title">Windrise Doc Lens</strong>
+          <span class="brand-badge">OFFLINE · DOC / PDF</span>
+        </div>
+
+        <div class="doc-picker">
+          <select id="doc-select" aria-label="Select document"></select>
+          <button id="btn-refresh" type="button" class="btn btn-icon" title="刷新文档列表 / Refresh list">↻</button>
+          <button id="btn-pick-file" type="button" class="btn btn-secondary">打开本地文件</button>
+          <input id="file-input" type="file" accept=".docx,.doc,.pdf" hidden />
+        </div>
+
+        <div class="toolbar-actions">
+          <button id="btn-copy-link" type="button" class="btn btn-ghost" hidden>复制深链</button>
+          <button id="btn-reveal" type="button" class="btn btn-ghost" hidden>目录定位</button>
+          <button id="btn-open-external" type="button" class="btn btn-ghost" hidden>系统打开</button>
+          <button id="btn-lang" type="button" class="btn btn-ghost">EN</button>
+          <button id="btn-theme" type="button" class="btn btn-ghost btn-icon" title="切换明暗主题 / Toggle theme">◐</button>
+        </div>
+      </div>
+
+      <div id="viewer-controls" class="toolbar-row toolbar-sub" hidden>
+        <div id="pdf-nav" class="control-group" hidden>
+          <button id="btn-outline" type="button" class="btn btn-ghost">目录</button>
+          <span class="toolbar-divider" aria-hidden="true"></span>
+          <button id="btn-prev" type="button" class="btn btn-ghost btn-icon" title="上一页 / Previous">‹</button>
+          <span class="page-box">
+            <input id="page-input" type="number" min="1" value="1" aria-label="Current page" />
+            <span class="muted">/</span>
+            <span id="page-total">1</span>
+          </span>
+          <button id="btn-next" type="button" class="btn btn-ghost btn-icon" title="下一页 / Next">›</button>
+        </div>
+
+        <div class="control-group">
+          <button id="btn-zoom-out" type="button" class="btn btn-ghost btn-icon" title="缩小 / Zoom out">−</button>
+          <select id="zoom-select" aria-label="Zoom">
+            <option value="fit-width">适合宽度</option>
+            <option value="0.75">75%</option>
+            <option value="1">100%</option>
+            <option value="1.25">125%</option>
+            <option value="1.5">150%</option>
+            <option value="2">200%</option>
+          </select>
+          <button id="btn-zoom-in" type="button" class="btn btn-ghost btn-icon" title="放大 / Zoom in">+</button>
+        </div>
+
+        <div id="search-group" class="control-group search-group" hidden>
+          <input id="pdf-search" type="search" placeholder="查找文本..." />
+          <button id="btn-search-prev" type="button" class="btn btn-ghost btn-icon" title="上一个 / Previous match">↑</button>
+          <button id="btn-search-next" type="button" class="btn btn-ghost btn-icon" title="下一个 / Next match">↓</button>
+          <span id="search-status" class="muted"></span>
+        </div>
+
+        <span id="doc-meta-pill" class="meta-pill"></span>
+      </div>
+    </header>
+
+    <div id="external-banner" class="banner banner-warn" hidden>
+      <span id="external-banner-text"></span>
+      <div class="banner-actions">
+        <button id="btn-approve-external" type="button" class="btn btn-primary">授权并预览</button>
+        <button id="btn-dismiss-external" type="button" class="btn btn-ghost">取消</button>
+      </div>
+    </div>
+
+    <div id="status-banner" class="banner banner-info" hidden></div>
+
+    <main class="workspace-body">
+      <aside id="outline-drawer" class="outline-drawer" hidden>
+        <div class="outline-header">
+          <strong id="outline-title">文档目录</strong>
+          <button id="btn-close-outline" type="button" class="btn btn-ghost btn-icon">✕</button>
+        </div>
+        <div id="outline-list" class="outline-list"></div>
+      </aside>
+
+      <section id="viewer-stage" class="viewer-stage">
+        <div id="empty-state" class="empty-state">
+          <div class="empty-icon-wrap" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="44" height="44" fill="none">
+              <rect x="6" y="6" width="52" height="52" rx="14" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="2"/>
+              <path d="M20 17C20 15.3431 21.3431 14 23 14H35.5L44 22.5V46C44 47.6569 42.6569 49 41 49H23C21.3431 49 20 47.6569 20 46V17Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>
+              <line x1="25" y1="28" x2="35" y2="28" stroke="#1D4ED8" stroke-width="2.2" stroke-linecap="round"/>
+              <line x1="25" y1="34" x2="32" y2="34" stroke="#64748B" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="38" cy="38" r="6.5" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2.2"/>
+              <line x1="43" y1="43" x2="47.5" y2="47.5" stroke="#1D4ED8" stroke-width="2.4" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <h2 id="empty-title">暂无可预览的 Word / PDF 文档</h2>
+          <p id="empty-desc">
+            将 .docx、.doc 或 .pdf 拖入此处，或点击上方「打开本地文件」离线预览；当前工作区与对话生成的文档也会自动同步到列表。
+          </p>
+          <div class="empty-hint-pills">
+            <span class="hint-pill">100% 离线渲染 · Offline</span>
+            <span class="hint-pill">中文 CJK 字库 · CMap</span>
+            <span class="hint-pill">划词引用给 AI · Quote</span>
+          </div>
+        </div>
+        <div id="pdf-container" class="pdf-container" hidden></div>
+        <div id="docx-container" class="docx-container" hidden></div>
+        <div id="doc-html-container" class="doc-html-container" hidden></div>
+        <div id="fallback-container" class="fallback-container" hidden></div>
+      </section>
+    </main>
+
+    <div id="quote-bar" class="quote-bar" hidden>
+      <span id="quote-preview" class="quote-preview"></span>
+      <button id="btn-quote-ai" type="button" class="btn btn-primary">引用发给 AI</button>
+    </div>
+
+    <div id="drop-overlay" class="drop-overlay" hidden>
+      <div id="drop-overlay-text" class="drop-box">松开鼠标即可离线预览 Word / PDF</div>
+    </div>
+  </div>
+
+  <script src="/vendor/jszip.min.js"></script>
+  <script src="/vendor/purify.min.js"></script>
+  <script src="/vendor/docx-preview.min.js"></script>
+  <script src="/vendor/pdf.min.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

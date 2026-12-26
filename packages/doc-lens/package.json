@@ -1,0 +1,20 @@
+{
+  "name": "windrise-doc-lens",
+  "version": "1.0.0",
+  "description": "Bundled 100% offline cross-platform Word (.docx/.doc) and PDF preview Sidecar plugin for Windrise AGY Suite and Google Antigravity.",
+  "author": "Windrise AI",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/WindriseAI/windrise-agy-suite.git",
+    "directory": "packages/doc-lens"
+  },
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "test": "node --test",
+    "bundle:vendor": "node ./scripts/bundle-vendor.mjs"
+  }
+}

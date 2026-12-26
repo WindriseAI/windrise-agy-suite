@@ -1,0 +1,26 @@
+{
+  "name": "windrise-doc-lens",
+  "displayName": "Windrise Doc Lens",
+  "version": "1.0.0",
+  "author": "Windrise AI",
+  "repository": "https://github.com/WindriseAI/windrise-agy-suite",
+  "description": "100% offline cross-platform Word (.docx/.doc) and PDF viewer for Antigravity with CJK support, workspace auto-scan, live reload, and Quote-to-AI.",
+  "logo": "assets/logo.svg",
+  "license": "MIT",
+  "keywords": [
+    "windrise",
+    "docx",
+    "doc",
+    "word",
+    "pdf",
+    "preview",
+    "viewer",
+    "sidecar",
+    "offline"
+  ],
+  "suggestedPrompts": [
+    "Open Windrise Doc Lens to preview Word or PDF files in this workspace",
+    "Preview the latest generated .docx or .pdf report in Windrise Doc Lens",
+    "Scan current workspace and brain artifacts for Word and PDF documents"
+  ]
+}

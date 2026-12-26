@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" role="img" aria-label="Windrise AGY Suite">
+  <rect x="4" y="4" width="56" height="56" rx="14" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+  <path d="M18 40L32 16L46 40H38.5L32 28.8L25.5 40H18Z" fill="#1D4ED8"/>
+  <path d="M24 44.5H40" stroke="#0F172A" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="32" cy="36.5" r="2.75" fill="#0F172A"/>
+</svg>

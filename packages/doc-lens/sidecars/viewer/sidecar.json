@@ -1,0 +1,25 @@
+{
+  "command": "node",
+  "args": [
+    "server.mjs"
+  ],
+  "restart_policy": "always",
+  "display_name": "Windrise Doc Lens",
+  "description": "100% offline Word (.docx/.doc) and PDF document viewer with CJK support, live reload, and Quote-to-AI.",
+  "has_web_ui": true,
+  "ui_config": {
+    "display_name": "Windrise Doc Lens",
+    "views": [
+      {
+        "title": "Windrise Doc Lens",
+        "path": "/",
+        "entrypoint": "SIDECAR_UI_ENTRYPOINT_AUX_PANE",
+        "file_extensions": [
+          ".docx",
+          ".doc",
+          ".pdf"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Windrise AGY Suite — 风起反重力全栈增效控制台</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <svg class="brand-logo" viewBox="0 0 64 64" width="36" height="36" fill="none" aria-hidden="true">
+          <rect x="4" y="4" width="56" height="56" rx="14" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+          <path d="M18 40L32 16L46 40H38.5L32 28.8L25.5 40H18Z" fill="#1D4ED8"/>
+          <path d="M24 44.5H40" stroke="#0F172A" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="32" cy="36.5" r="2.75" fill="#0F172A"/>
+        </svg>
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <h1 id="suite-title">Windrise AGY Suite</h1>
+            <span id="suite-version" class="version-pill">v1.0.0</span>
+          </div>
+          <p id="suite-subtitle" class="brand-subtitle">风起反重力全栈增效套件 · 本地零依赖控制台</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div id="env-summary" class="env-pill" aria-live="polite">正在检测环境…</div>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button id="lang-zh" type="button" class="btn-chip active" data-lang="zh">中文</button>
+          <button id="lang-en" type="button" class="btn-chip" data-lang="en">EN</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-grid">
+      <section class="primary-column">
+        <!-- Profile & Action Toolbar -->
+        <section class="card toolbar-card" aria-labelledby="profile-heading">
+          <div class="card-header-row">
+            <div>
+              <h2 id="profile-heading" data-i18n="profileHeading">预设方案与组件选择</h2>
+              <p class="muted" data-i18n="profileHint">一键切换推荐组合，或勾选任意组件进入自由定制模式。</p>
+            </div>
+            <div class="profile-tabs" id="profile-tabs" role="tablist">
+              <button type="button" class="profile-btn" data-profile="lite" id="profile-lite">轻量省额版 (lite)</button>
+              <button type="button" class="profile-btn active" data-profile="full" id="profile-full">全栈推荐版 (full)</button>
+              <button type="button" class="profile-btn" data-profile="custom" id="profile-custom">自由定制 (custom)</button>
+            </div>
+          </div>
+
+          <!-- Mirror & Options Row -->
+          <div class="mirror-bar">
+            <label for="mirror-input" class="field-label" data-i18n="mirrorLabel">国内镜像加速</label>
+            <div class="mirror-controls">
+              <input id="mirror-input" type="text" class="text-input" placeholder="留空表示直连 GitHub，例如 https://ghfast.top/" autocomplete="off">
+              <div class="mirror-presets" id="mirror-presets">
+                <button type="button" class="btn-chip" data-mirror="https://ghfast.top/">ghfast.top</button>
+                <button type="button" class="btn-chip" data-mirror="https://gh-proxy.com/">gh-proxy.com</button>
+                <button type="button" class="btn-chip active" data-mirror="" data-i18n="mirrorDirect">直连</button>
+              </div>
+            </div>
+            <label class="checkbox-inline">
+              <input id="no-codex-metrics" type="checkbox">
+              <span data-i18n="noCodexMetricsLabel">强制关闭 codex-theme 遥测模块</span>
+            </label>
+          </div>
+
+          <!-- Rule Budget Meter -->
+          <div class="budget-box" id="rule-budget-box">
+            <div class="budget-header">
+              <span class="budget-title" data-i18n="budgetTitle">全局规则 Token 预算（20K 上限警戒线）</span>
+              <span id="budget-value" class="budget-value">0 / 20,000 tokens (0 B)</span>
+            </div>
+            <div class="budget-track" role="progressbar" aria-valuemin="0" aria-valuemax="20000" aria-valuenow="0" id="budget-progress">
+              <div class="budget-fill" id="budget-fill" style="width: 0%"></div>
+            </div>
+            <p id="budget-caption" class="budget-caption muted">预计注入规则字节与按需上下文负载将在选择变更时实时重算。</p>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="action-bar">
+            <div class="action-group">
+              <button id="btn-install" type="button" class="btn btn-primary" data-i18n="btnInstall">安装所选组件</button>
+              <button id="btn-update" type="button" class="btn btn-secondary" data-i18n="btnUpdate">更新已装组件</button>
+              <button id="btn-uninstall" type="button" class="btn btn-danger-outline" data-i18n="btnUninstall">卸载所选</button>
+            </div>
+            <div class="action-group">
+              <button id="btn-doctor" type="button" class="btn btn-secondary" data-i18n="btnDoctor">一键体检</button>
+              <button id="btn-backup" type="button" class="btn btn-secondary" data-i18n="btnBackup">创建快照</button>
+              <button id="btn-refresh" type="button" class="btn btn-ghost" data-i18n="btnRefresh">刷新状态</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Conflict Guard Panel -->
+        <section class="card conflict-card" id="conflict-panel" aria-live="polite">
+          <div class="card-header-row compact">
+            <h2 data-i18n="conflictHeading">冲突避让与配额提醒</h2>
+            <span id="conflict-count" class="badge badge-neutral">0</span>
+          </div>
+          <ul id="conflict-list" class="conflict-list">
+            <li class="muted" data-i18n="conflictEmpty">当前所选组合无冲突告警。</li>
+          </ul>
+        </section>
+
+        <!-- Category Filter & 17-Component Grid -->
+        <section class="card catalog-card" aria-labelledby="catalog-heading">
+          <div class="card-header-row">
+            <div>
+              <h2 id="catalog-heading" data-i18n="catalogHeading">17 款精选组件矩阵</h2>
+              <p id="selection-summary" class="muted">已选择 0 / 17 款组件</p>
+            </div>
+            <div class="category-filters" id="category-filters" role="tablist">
+              <button type="button" class="btn-chip active" data-category="all" data-i18n="catAll">全部 (17)</button>
+              <button type="button" class="btn-chip" data-category="core" data-i18n="catCore">核心加速</button>
+              <button type="button" class="btn-chip" data-category="telemetry" data-i18n="catTelemetry">遥测监控</button>
+              <button type="button" class="btn-chip" data-category="sidecar" data-i18n="catSidecar">侧边工作台</button>
+              <button type="button" class="btn-chip" data-category="appearance" data-i18n="catAppearance">外观主题</button>
+              <button type="button" class="btn-chip" data-category="workflow" data-i18n="catWorkflow">工作流 · 按需</button>
+              <button type="button" class="btn-chip" data-category="security" data-i18n="catSecurity">安全防护</button>
+            </div>
+          </div>
+          <div id="component-grid" class="component-grid" aria-live="polite"></div>
+        </section>
+      </section>
+
+      <aside class="secondary-column">
+        <!-- Doctor Health Check Panel -->
+        <section class="card" id="doctor-panel" aria-labelledby="doctor-heading">
+          <div class="card-header-row compact">
+            <h2 id="doctor-heading" data-i18n="doctorHeading">环境与规则体检</h2>
+            <span id="doctor-status-badge" class="badge badge-neutral" data-i18n="doctorIdle">待体检</span>
+          </div>
+          <div id="doctor-summary" class="doctor-summary muted" data-i18n="doctorHint">点击「一键体检」扫描本地插件、规则预算与潜在重叠冲突。</div>
+          <ul id="doctor-checks" class="check-list"></ul>
+        </section>
+
+        <!-- Backup Snapshots Panel -->
+        <section class="card" id="backup-panel" aria-labelledby="backup-heading">
+          <div class="card-header-row compact">
+            <h2 id="backup-heading" data-i18n="backupHeading">配置快照与一键回滚</h2>
+            <span id="backup-count" class="badge badge-neutral">0</span>
+          </div>
+          <p class="muted small-note" data-i18n="backupHint">状态与快照统一保存在 ~/.gemini/windrise-agy/backups/。</p>
+          <ul id="backup-list" class="backup-list">
+            <li class="muted" data-i18n="backupEmpty">暂无快照记录。</li>
+          </ul>
+        </section>
+
+        <!-- Live Job Logs Panel -->
+        <section class="card log-card" id="log-panel" aria-labelledby="log-heading">
+          <div class="card-header-row compact">
+            <div class="log-title-row">
+              <h2 id="log-heading" data-i18n="logHeading">实时任务日志</h2>
+              <span id="job-status-pill" class="badge badge-neutral" data-i18n="jobIdle">空闲</span>
+            </div>
+            <button id="btn-clear-log" type="button" class="btn btn-ghost btn-xs" data-i18n="btnClearLog">清空</button>
+          </div>
+          <pre id="log-output" class="log-output" aria-live="polite"></pre>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="footer">
+      <span>Windrise AGY Suite · MIT License · Localhost Only (127.0.0.1)</span>
+      <span id="footer-status" class="muted"></span>
+    </footer>
+  </div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
